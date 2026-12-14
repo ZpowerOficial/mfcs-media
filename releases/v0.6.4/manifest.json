@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "release-v0.6.4",
+  "channel": "zpower.oficial",
+  "caption": "Experimente a v0.6.4 do MFCS. Atualize na Play Store!",
+  "assets": [
+    {
+      "path": "releases/v0.6.4/carousel/01-v064-atualizacao.png",
+      "altText": "My Football Career Sim: atualização v0.6.4."
+    },
+    {
+      "path": "releases/v0.6.4/carousel/02-bugs-corrigidos.png",
+      "altText": "Correções de bugs na v0.6.4."
+    },
+    {
+      "path": "releases/v0.6.4/carousel/03-emprestimos.png",
+      "altText": "Empréstimos de volta ao MFCS."
+    },
+    {
+      "path": "releases/v0.6.4/carousel/04-traits.png",
+      "altText": "Traits no MFCS."
+    }
+  ]
+}
