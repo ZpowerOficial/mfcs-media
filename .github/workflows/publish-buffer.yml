@@ -1,0 +1,60 @@
+name: Publish approved MFCS media
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'releases/*/manifest.json'
+      - 'careers/*/manifest.json'
+  workflow_dispatch:
+    inputs:
+      manifest:
+        description: 'Manifest path'
+        required: true
+        default: 'releases/v0.6.4/manifest.json'
+        type: string
+      dry_run:
+        description: 'Validate without publishing'
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: mfcs-buffer-publishing
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate media
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          MANIFEST: ${{ inputs.manifest }}
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/publish_buffer.py
+          if [ "$EVENT" = workflow_dispatch ]; then
+            python3 scripts/publish_buffer.py --manifest "$MANIFEST" --dry-run
+          else
+            python3 scripts/publish_buffer.py --before "$BEFORE" --dry-run
+          fi
+      - name: Publish approved media
+        if: github.event_name == 'push' || inputs.dry_run == false
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          MANIFEST: ${{ inputs.manifest }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = workflow_dispatch ]; then
+            python3 scripts/publish_buffer.py --manifest "$MANIFEST"
+          else
+            python3 scripts/publish_buffer.py --before "$BEFORE"
+          fi
